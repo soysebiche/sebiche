@@ -1,0 +1,313 @@
+/* Port of the static parallax stylesheet. Selectors stay under .parallax-home so
+   product and contact pages are unchanged when this file is in the bundle.
+   Keep the original cascade: .copy p outranks .cover-tag, which is why the
+   cover line stays the body size. */
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('/parallax/fonts/manrope-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('/parallax/fonts/cormorant-italic-latin.woff2') format('woff2');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+:global(html:has(.parallax-home)) {
+  scroll-behavior: auto;
+}
+
+:global(.parallax-home) {
+  --sans: 'Manrope', system-ui, sans-serif;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  margin: 0;
+  background: var(--ground);
+  color: var(--paper);
+  font-family: var(--sans);
+}
+:global(.parallax-home),
+:global(.parallax-home *) {
+  box-sizing: border-box;
+}
+
+:global(.parallax-home #scroll-track) {
+  position: relative;
+  height: 900vh;
+  pointer-events: none;
+}
+
+:global(.parallax-home #stage) {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ground);
+}
+:global(.parallax-home .scene) {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+:global(.parallax-home .frame) {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(106vw, calc(106vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+:global(.parallax-home .pan) {
+  position: absolute;
+  inset: 0;
+  transform: translateX(var(--pan-x, 0px));
+}
+:global(.parallax-home .layer) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+}
+:global(.parallax-home .z-scene) { z-index: 1; }
+:global(.parallax-home .z-mid) { z-index: 3; }
+:global(.parallax-home .copy) { z-index: 4; }
+:global(.parallax-home .z-near) { z-index: 5; }
+
+:global(.parallax-home .copy) {
+  position: absolute;
+  z-index: 4;
+  color: var(--paper);
+  --inset-x: clamp(1.25rem, 5vw, 5rem);
+}
+:global(.parallax-home .copy-left),
+:global(.parallax-home .copy-cover) {
+  left: calc(50% + var(--inset-x) - 50vw);
+}
+:global(.parallax-home .copy h2) {
+  margin: 0 0 0.12em;
+  font-weight: 450;
+  font-size: clamp(2.6rem, min(7vw, 11dvh), 7rem);
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+}
+:global(.parallax-home .copy .lead) {
+  margin: 0.35em 0 0.5em;
+  font-size: clamp(1.3rem, min(2.4vw, 4dvh), 2.4rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+}
+:global(.parallax-home .copy p) {
+  margin: 0;
+  font-size: clamp(0.95rem, min(1.25vw, 2.2dvh), 1.25rem);
+  line-height: 1.5;
+  max-width: 34ch;
+  color: var(--paper);
+}
+:global(.parallax-home .copy em) {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--copper);
+}
+
+:global(.parallax-home .copy-cover) {
+  top: 22%;
+  width: min(60vw, 60%);
+}
+:global(.parallax-home .cover-title) {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(3.5rem, min(11vw, 20dvh), 12rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+}
+:global(.parallax-home .cover-tag) {
+  margin: 0.5em 0 0 0.1em;
+  font-weight: 450;
+  font-size: clamp(1.4rem, min(3.2vw, 5.4dvh), 3.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  max-width: none;
+  color: var(--paper);
+}
+
+:global(.parallax-home .copy-left) {
+  top: 15%;
+  width: min(40vw, 40%);
+}
+:global(.parallax-home .scene[data-scene="2"] .copy h2) { color: var(--paper); }
+:global(.parallax-home .scene[data-scene="3"] .copy h2) { color: var(--paper); }
+
+:global(.parallax-home .scene:not([data-scene="0"]) .copy) { z-index: 6; }
+:global(.parallax-home .copy-veiled::before) {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -45%;
+  top: -40%;
+  width: 190%;
+  height: 180%;
+  background: radial-gradient(closest-side, rgba(9, 9, 9, 0.92), rgba(9, 9, 9, 0.82) 55%, rgba(9, 9, 9, 0) 100%);
+  pointer-events: none;
+}
+
+:global(.parallax-home .cta) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.2rem;
+  padding: 0 1.6rem;
+  margin-top: 1.6rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--copper-action);
+  color: #f7f4ee;
+  font: 700 0.95rem/1 var(--sans);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+:global(.parallax-home .cta:hover) {
+  background: var(--copper-hover);
+  transform: translateY(-2px);
+}
+:global(.parallax-home .cta:focus-visible) {
+  outline: 2px solid #bd5727;
+  outline-offset: 3px;
+}
+
+:global(.parallax-home #corner-header) {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(1.1rem, 2.4vw, 2.2rem) clamp(1.25rem, 3.5vw, 3.5rem);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+:global(.parallax-home #corner-header.is-visible) {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+:global(.parallax-home .wordmark img) {
+  display: block;
+  height: clamp(18px, 2vw, 26px);
+  width: auto;
+}
+:global(.parallax-home .cta-small) {
+  margin-top: 0;
+  min-height: 2.75rem;
+  padding: 0 1.2rem;
+}
+
+:global(.parallax-home dialog) {
+  border: 1px solid rgba(241, 238, 231, 0.22);
+  border-radius: 0;
+  background: #10100f;
+  color: var(--paper);
+  padding: 0;
+  max-width: min(92vw, 34rem);
+}
+:global(.parallax-home dialog::backdrop) {
+  background: rgba(9, 9, 9, 0.78);
+}
+:global(.parallax-home .sheet) {
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+}
+:global(.parallax-home .sheet h2) {
+  margin: 0 0 0.6em;
+  font-weight: 450;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  letter-spacing: -0.04em;
+}
+:global(.parallax-home .sheet p) {
+  color: var(--soft);
+  line-height: 1.55;
+}
+:global(.parallax-home .sheet a) {
+  color: var(--paper);
+  text-decoration: none;
+  border-bottom: 1px solid var(--copper);
+}
+
+:global(.parallax-home #stage-loader) {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: var(--ground);
+  color: var(--paper);
+  font: 700 clamp(1.4rem, 3vw, 2.2rem) / 1 var(--sans);
+  letter-spacing: 0.22em;
+  transition: opacity 0.4s ease;
+}
+:global(.parallax-home #stage-loader.is-hidden) {
+  opacity: 0;
+  pointer-events: none;
+}
+:global(html.screenshot) :global(.parallax-home #stage-loader) {
+  display: none !important;
+}
+
+@media (max-width: 760px), (orientation: portrait) {
+  :global(.parallax-home .frame) {
+    width: calc(106vh * 16 / 9);
+  }
+  :global(.parallax-home .scene) {
+    --pan-x: calc((100vh * 1.06 * 16 / 9 - 100vw) * var(--pan-frac, 0.36));
+  }
+  :global(.parallax-home .copy) {
+    --inset-x: 1.25rem;
+  }
+  :global(.parallax-home .copy-cover) {
+    top: 16%;
+    width: calc(100vw - 2.5rem);
+  }
+  :global(.parallax-home .cover-title) {
+    font-size: clamp(3.4rem, 19vw, 7rem);
+  }
+  :global(.parallax-home .copy-left) {
+    top: 13%;
+    width: calc(100vw - 2.5rem);
+  }
+  :global(.parallax-home .copy h2) {
+    font-size: clamp(2.6rem, 12vw, 4.4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.parallax-home .cta),
+  :global(.parallax-home #corner-header),
+  :global(.parallax-home #stage-loader) {
+    transition: none;
+  }
+}
+
+:global(.parallax-home #transition-veil) {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--ground);
+  opacity: 0;
+  pointer-events: none;
+}
