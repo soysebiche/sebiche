@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import HoldingLanding from '../../components/HoldingLanding'
+import ParallaxHome from '../../components/parallax/ParallaxHome'
 import { isLanguage } from '../../lib/language'
 import { pageMetadata } from '../../lib/metadata'
 
@@ -12,5 +12,5 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
     const { lang } = await params
     if (!isLanguage(lang)) return null
 
-    return <HoldingLanding language={lang} />
+    return <ParallaxHome language={lang} />
 }

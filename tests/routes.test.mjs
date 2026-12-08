@@ -174,33 +174,56 @@ test('homepages expose localized metadata, canonical and hreflang', async () => 
   }
 })
 
-test('homepage exposes corporate content and localized links only', async () => {
+test('homepage is the parallax story and stays corporate', async () => {
   const response = await fetch(`${baseUrl}/en`)
   const body = await response.text()
 
   assert.doesNotMatch(body, /Sebastian|Napuri|Linio|Liverpool|Founder experience/i)
-  assert.match(body, /href="\/en\/products\/restos"/i)
-  assert.match(body, /href="\/en\/products\/tiptrack"/i)
-  assert.match(body, /href="\/en\/products\/86mise"/i)
-  assert.match(body, /href="\/en\/contact"/i)
-  assert.match(body, /hrefLang="es-419"[^>]*href="\/es"/i)
+  assert.match(body, /class="parallax-home"/i)
+  assert.match(body, /id="stage"/i)
+  assert.match(body, /id="scroll-track"/i)
+  assert.match(body, /data-scene="4"/i)
+  assert.match(body, /The ticket fires once/i)
+  assert.match(body, /You know where the driver is/i)
+  assert.match(body, /No surprise 86s/i)
+  assert.match(body, /Paper tickets got you this far/i)
+  assert.match(body, /mailto:s@sebiche\.com/i)
+  assert.match(body, /\/parallax\/layers\/s1-scene-3840\.webp/i)
+  assert.match(body, /\/parallax\/layers\/s5-near-3840\.webp/i)
+  assert.doesNotMatch(body, /s5-mid-3840/)
   assert.match(body, /Skip to content/i)
-  assert.match(body, /fetchPriority="high" loading="eager"/i)
-  assert.match(body, /loading="lazy"[^>]+\/_next\/image\?url=%2Fholding%2Frestos\.png/i)
+  assert.match(body, /alt="A restaurant kitchen pass with three paper order tickets on the rail"/i)
   assert.match(body, /alt="A service bell on an empty kitchen pass with steam rising behind stacked plates"/i)
   assert.doesNotMatch(body, /<img[^>]+src="\/holding\//i)
-  assert.doesNotMatch(body, /alt=""/i)
+  assert.equal((body.match(/<img\b[^>]*\balt=""/g) ?? []).length, 9)
+
+  const layer = await fetch(`${baseUrl}/parallax/layers/s1-scene-3840.webp`)
+  assert.equal(layer.status, 200)
+  assert.match(layer.headers.get('content-type') ?? '', /image\/webp/i)
+  const unused = await fetch(`${baseUrl}/parallax/layers/s5-mid-3840.webp`)
+  assert.equal(unused.status, 200)
 
   const spanish = await (await fetch(`${baseUrl}/es`)).text()
-  assert.match(spanish, /href="\/es\/productos\/restos"/i)
-  assert.match(spanish, /href="\/es\/contacto"/i)
+  assert.match(spanish, /Tu restaurante/i)
+  assert.match(spanish, /La comanda sale una vez/i)
+  assert.match(spanish, /Iniciar una conversación/i)
   assert.match(spanish, /Saltar al contenido/i)
   assert.match(spanish, /aria-label="Navegación de salto"/i)
   assert.match(spanish, /alt="Un timbre de servicio en un pase de cocina vacío, con vapor detrás de los platos apilados"/i)
+  assert.doesNotMatch(spanish, /Your restaurant/i)
 
   const expectedMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || 'G-X9SVKLLCBY'
   assert.match(body, new RegExp(`googletagmanager\\.com/gtag/js\\?id=${expectedMeasurementId}`))
   assert.match(body, new RegExp(`gtag\\('config','${expectedMeasurementId}'\\)`))
+})
+
+test('parallax markup stays off product and contact routes', async () => {
+  for (const route of ['/en/products/86mise', '/es/productos/86mise', '/en/products/restos', '/en/contact', '/es/contacto']) {
+    const response = await fetch(`${baseUrl}${route}`)
+    const body = await response.text()
+    assert.equal(response.status, 200, route)
+    assert.doesNotMatch(body, /parallax-home|id="scroll-track"|\/parallax\/layers\//i, route)
+  }
 })
 
 test('product pages expose localized canonical metadata and honest status', async () => {
